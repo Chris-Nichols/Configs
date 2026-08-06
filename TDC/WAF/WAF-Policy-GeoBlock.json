@@ -85,6 +85,11 @@
                             "ruleSetType": "Microsoft_BotManagerRuleSet",
                             "ruleSetVersion": "1.1",
                             "ruleGroupOverrides": []
+                        },
+                        {
+                            "ruleSetType": "Microsoft_HTTPDDoSRuleSet",
+                            "ruleSetVersion": "1.0",
+                            "ruleGroupOverrides": []
                         }
                     ],
                     "exclusions": []
