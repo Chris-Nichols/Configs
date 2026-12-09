@@ -1,0 +1,276 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "ApplicationGatewayWebApplicationFirewallPolicies_WAF_Policy_BackOffice_name": {
+            "defaultValue": "WAF-Policy-BackOffice",
+            "type": "String"
+        }
+    },
+    "variables": {},
+    "resources": [
+        {
+            "type": "Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies",
+            "apiVersion": "2025-09-01",
+            "name": "[parameters('ApplicationGatewayWebApplicationFirewallPolicies_WAF_Policy_BackOffice_name')]",
+            "location": "westus",
+            "properties": {
+                "customRules": [
+                    {
+                        "name": "IPBlockList",
+                        "priority": 5,
+                        "ruleType": "MatchRule",
+                        "action": "Block",
+                        "matchConditions": [
+                            {
+                                "matchVariables": [
+                                    {
+                                        "variableName": "RemoteAddr"
+                                    }
+                                ],
+                                "operator": "IPMatch",
+                                "negationConditon": false,
+                                "matchValues": [
+                                    "185.177.72.38"
+                                ],
+                                "transforms": []
+                            }
+                        ],
+                        "state": "Enabled"
+                    },
+                    {
+                        "name": "GeoBlockList",
+                        "priority": 10,
+                        "ruleType": "MatchRule",
+                        "action": "Log",
+                        "matchConditions": [
+                            {
+                                "matchVariables": [
+                                    {
+                                        "variableName": "RemoteAddr"
+                                    }
+                                ],
+                                "operator": "GeoMatch",
+                                "negationConditon": true,
+                                "matchValues": [
+                                    "US",
+                                    "PH",
+                                    "IN"
+                                ],
+                                "transforms": []
+                            }
+                        ],
+                        "state": "Enabled"
+                    }
+                ],
+                "policySettings": {
+                    "requestBodyCheck": true,
+                    "maxRequestBodySizeInKb": 2000,
+                    "fileUploadLimitInMb": 100,
+                    "state": "Enabled",
+                    "mode": "Prevention",
+                    "jsChallengeCookieExpirationInMins": 30,
+                    "requestBodyInspectLimitInKB": 128,
+                    "fileUploadEnforcement": true,
+                    "requestBodyEnforcement": false
+                },
+                "managedRules": {
+                    "managedRuleSets": [
+                        {
+                            "ruleSetType": "Microsoft_DefaultRuleSet",
+                            "ruleSetVersion": "2.2",
+                            "ruleGroupOverrides": []
+                        },
+                        {
+                            "ruleSetType": "Microsoft_BotManagerRuleSet",
+                            "ruleSetVersion": "1.1",
+                            "ruleGroupOverrides": []
+                        },
+                        {
+                            "ruleSetType": "Microsoft_HTTPDDoSRuleSet",
+                            "ruleSetVersion": "1.0",
+                            "ruleGroupOverrides": []
+                        }
+                    ],
+                    "exclusions": [
+                        {
+                            "matchVariable": "RequestArgNames",
+                            "selectorMatchOperator": "Equals",
+                            "selector": "ctl00$MainContent$ddJumper",
+                            "exclusionManagedRuleSets": [
+                                {
+                                    "ruleSetType": "Microsoft_DefaultRuleSet",
+                                    "ruleSetVersion": "2.2",
+                                    "ruleGroups": [
+                                        {
+                                            "ruleGroupName": "SQLI",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "942360"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "matchVariable": "RequestArgNames",
+                            "selectorMatchOperator": "Equals",
+                            "selector": "ctl00$MainContent$tbCallLogNote",
+                            "exclusionManagedRuleSets": [
+                                {
+                                    "ruleSetType": "Microsoft_DefaultRuleSet",
+                                    "ruleSetVersion": "2.2",
+                                    "ruleGroups": [
+                                        {
+                                            "ruleGroupName": "RCE",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "932110"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "ruleGroupName": "PROTOCOL-ATTACK",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "921110"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "matchVariable": "RequestArgNames",
+                            "selectorMatchOperator": "Equals",
+                            "selector": "__VIEWSTATE",
+                            "exclusionManagedRuleSets": [
+                                {
+                                    "ruleSetType": "Microsoft_DefaultRuleSet",
+                                    "ruleSetVersion": "2.2",
+                                    "ruleGroups": [
+                                        {
+                                            "ruleGroupName": "RCE",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "932140"
+                                                },
+                                                {
+                                                    "ruleId": "932160"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "ruleGroupName": "XSS",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "941100"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "matchVariable": "RequestArgNames",
+                            "selectorMatchOperator": "Equals",
+                            "selector": "__EVENTVALIDATION",
+                            "exclusionManagedRuleSets": [
+                                {
+                                    "ruleSetType": "Microsoft_DefaultRuleSet",
+                                    "ruleSetVersion": "2.2",
+                                    "ruleGroups": [
+                                        {
+                                            "ruleGroupName": "RCE",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "932140"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "ruleGroupName": "XSS",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "941100"
+                                                },
+                                                {
+                                                    "ruleId": "941130"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "ruleGroupName": "MS-ThreatIntel-XSS",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "99032001"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "matchVariable": "RequestArgNames",
+                            "selectorMatchOperator": "Equals",
+                            "selector": "ctl00$MainContent$tbNotes",
+                            "exclusionManagedRuleSets": [
+                                {
+                                    "ruleSetType": "Microsoft_DefaultRuleSet",
+                                    "ruleSetVersion": "2.2",
+                                    "ruleGroups": [
+                                        {
+                                            "ruleGroupName": "RCE",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "932110"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "matchVariable": "RequestArgNames",
+                            "selectorMatchOperator": "Equals",
+                            "selector": "ctl00$MainContent$TabContainer1$tabpanelDetails$RadEditorRemindersText",
+                            "exclusionManagedRuleSets": [
+                                {
+                                    "ruleSetType": "Microsoft_DefaultRuleSet",
+                                    "ruleSetVersion": "2.2",
+                                    "ruleGroups": [
+                                        {
+                                            "ruleGroupName": "RCE",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "932130"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "ruleGroupName": "XSS",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "941100"
+                                                },
+                                                {
+                                                    "ruleId": "941160"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

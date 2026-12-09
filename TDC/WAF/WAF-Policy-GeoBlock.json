@@ -11,7 +11,7 @@
     "resources": [
         {
             "type": "Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies",
-            "apiVersion": "2025-07-01",
+            "apiVersion": "2025-09-01",
             "name": "[parameters('ApplicationGatewayWebApplicationFirewallPolicies_WAF_Policy_GeoBlock_name')]",
             "location": "westus",
             "properties": {
@@ -55,9 +55,42 @@
                                 "matchValues": [
                                     "US",
                                     "PH",
-                                    "IN"
+                                    "IN",
+                                    "MX"
                                 ],
                                 "transforms": []
+                            }
+                        ],
+                        "state": "Enabled"
+                    },
+                    {
+                        "name": "CVE2026142748",
+                        "priority": 20,
+                        "ruleType": "MatchRule",
+                        "action": "Block",
+                        "matchConditions": [
+                            {
+                                "matchVariables": [
+                                    {
+                                        "variableName": "RequestUri"
+                                    }
+                                ],
+                                "operator": "Regex",
+                                "negationConditon": false,
+                                "matchValues": [
+                                    "(?i)%u(0022|201[cd]|ff02)[\\s\\v]*(,|(?-i:\\xef)\\xbc\\x8c|%u(002|ff0)c)[\\s\\v]*(\\d|(?-i:\\xef)\\xbc[\\x90-\\x99]|%u(003|ff1)\\d)+([%&]|(u|%u00[57]5)?([ils]|%u00([46][9c]|[57]3))|%u002[56])?[\\s\\v]*(\\)|(?-i:\\xef)\\xbc\\x89|%u(002|ff0)9)[\\s\\v]*%u(000[0ad]|0085|202[89])",
+                                    "([\"\\x93\\x94]|\\xef\\xbc\\x82|\\xe2\\x80[\\x9c\\x9d])[\\s\\v]*(,|\\xef\\xbc\\x8c|%(?i:u(002|ff0)c))[\\s\\v]*(\\d|\\xef\\xbc[\\x90-\\x99]|%(?i:u(003|ff1))\\d)+(?i:(u|%u00[57]5)?%u00([46][9c]|[57]3)[\\s\\v]*(\\)|(?-i:\\xef)\\xbc\\x89|%u(002|ff0)9)[\\s\\v]*%u(000[0ad]|0085|202[89]))",
+                                    "([\"\\x93\\x94]|\\xef\\xbc\\x82|\\xe2\\x80[\\x9c\\x9d])[\\s\\v]*(,|\\xef\\xbc\\x8c|%(?i:u(002|ff0)c))[\\s\\v]*(\\d|\\xef\\xbc[\\x90-\\x99]|%(?i:u(003|ff1))\\d)+(?i:([%&]|%u002[56]|(u|%u00[57]5)?[ils])?[\\s\\v]*(\\)|(?-i:\\xef)\\xbc\\x89|%u(002|ff0)9)[\\s\\v]*%u(000[0ad]|0085|202[89]))",
+                                    "[\"\\x93\\x94][\\s\\v]*(,|\\xef\\xbc\\x8c|%(?i:u(002|ff0)c))[\\s\\v]*(\\d|\\xef\\xbc[\\x90-\\x99]|%(?i:u(003|ff1))\\d)+(?i:([%&]|(u|%u00[57]5)?([ils]|%u00([46][9c]|[57]3))|%u002[56]))?[\\s\\v]*(\\)|\\xef\\xbc\\x89|%(?i:u(002|ff0))9)[\\s\\v]*([\\0\\n\\r]|\\xc2?\\x85|\\xe2\\x80[\\xa8\\xa9])",
+                                    "%(?i:u(0022|201[cd]|ff02)[\\s\\v]*(,|(?-i:\\xef)\\xbc\\x8c|%u(002|ff0)c)[\\s\\v]*(\\d|(?-i:\\xef)\\xbc[\\x90-\\x99]|%u(003|ff1)\\d)+(u|%u00[57]5)?%u00([46][9c]|[57]3))[\\s\\v]*(\\)|\\xef\\xbc\\x89|%(?i:u(002|ff0))9)[\\s\\v]*([\\0\\n\\r]|\\xc2?\\x85|\\xe2\\x80[\\xa8\\xa9])",
+                                    "%(?i:u(0022|201[cd]|ff02)[\\s\\v]*(,|(?-i:\\xef)\\xbc\\x8c|%u(002|ff0)c)[\\s\\v]*(\\d|(?-i:\\xef)\\xbc[\\x90-\\x99]|%u(003|ff1)\\d)+([%&]|%u002[56]|(u|%u00[57]5)?[ils])?)[\\s\\v]*(\\)|\\xef\\xbc\\x89|%(?i:u(002|ff0))9)[\\s\\v]*([\\0\\n\\r]|\\xc2?\\x85|\\xe2\\x80[\\xa8\\xa9])",
+                                    "(\\xef\\xbc\\x82|\\xe2\\x80[\\x9c\\x9d])[\\s\\v]*(,|\\xef\\xbc\\x8c|%(?i:u(002|ff0)c))[\\s\\v]*(\\d|\\xef\\xbc[\\x90-\\x99]|%(?i:u(003|ff1))\\d)+(?i:(u|%u00[57]5)?%u00([46][9c]|[57]3))[\\s\\v]*(\\)|\\xef\\xbc\\x89|%(?i:u(002|ff0))9)[\\s\\v]*([\\0\\n\\r]|\\xc2?\\x85|\\xe2\\x80[\\xa8\\xa9])",
+                                    "(\\xef\\xbc\\x82|\\xe2\\x80[\\x9c\\x9d])[\\s\\v]*(,|\\xef\\xbc\\x8c|%(?i:u(002|ff0)c))[\\s\\v]*(\\d|\\xef\\xbc[\\x90-\\x99]|%(?i:u(003|ff1))\\d)+(?i:([%&]|%u002[56]|(u|%u00[57]5)?[ils]))?[\\s\\v]*(\\)|\\xef\\xbc\\x89|%(?i:u(002|ff0))9)[\\s\\v]*([\\0\\n\\r]|\\xc2?\\x85|\\xe2\\x80[\\xa8\\xa9])"
+                                ],
+                                "transforms": [
+                                    "UrlDecode",
+                                    "UrlDecode"
+                                ]
                             }
                         ],
                         "state": "Enabled"

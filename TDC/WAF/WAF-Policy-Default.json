@@ -11,7 +11,7 @@
     "resources": [
         {
             "type": "Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies",
-            "apiVersion": "2025-07-01",
+            "apiVersion": "2025-09-01",
             "name": "[parameters('ApplicationGatewayWebApplicationFirewallPolicies_WAF_Policy_Default_name')]",
             "location": "westus",
             "properties": {
@@ -31,12 +31,12 @@
                                 "operator": "IPMatch",
                                 "negationConditon": false,
                                 "matchValues": [
-                                    "148.75.176.227"
+                                    "185.177.72.38"
                                 ],
                                 "transforms": []
                             }
                         ],
-                        "state": "Disabled"
+                        "state": "Enabled"
                     },
                     {
                         "name": "GeoBlockList",
@@ -60,7 +60,7 @@
                                 "transforms": []
                             }
                         ],
-                        "state": "Enabled"
+                        "state": "Disabled"
                     }
                 ],
                 "policySettings": {
@@ -85,9 +85,61 @@
                             "ruleSetType": "Microsoft_BotManagerRuleSet",
                             "ruleSetVersion": "1.1",
                             "ruleGroupOverrides": []
+                        },
+                        {
+                            "ruleSetType": "Microsoft_HTTPDDoSRuleSet",
+                            "ruleSetVersion": "1.0",
+                            "ruleGroupOverrides": []
                         }
                     ],
-                    "exclusions": []
+                    "exclusions": [
+                        {
+                            "matchVariable": "RequestCookieNames",
+                            "selectorMatchOperator": "Equals",
+                            "selector": "fx_info",
+                            "exclusionManagedRuleSets": [
+                                {
+                                    "ruleSetType": "Microsoft_DefaultRuleSet",
+                                    "ruleSetVersion": "2.2",
+                                    "ruleGroups": [
+                                        {
+                                            "ruleGroupName": "SQLI",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "942190"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "exceptions": [
+                        {
+                            "matchVariable": "RequestURI",
+                            "valueMatchOperator": "Equals",
+                            "values": [
+                                "/WebResource.axd"
+                            ],
+                            "exceptionManagedRuleSets": [
+                                {
+                                    "ruleSetType": "Microsoft_DefaultRuleSet",
+                                    "ruleSetVersion": "2.2",
+                                    "ruleGroups": [
+                                        {
+                                            "ruleGroupName": "SQLI",
+                                            "rules": [
+                                                {
+                                                    "ruleId": "942100"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
                 }
             }
         }
